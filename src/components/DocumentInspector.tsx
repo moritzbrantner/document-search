@@ -3,9 +3,9 @@ import { useMemo, useState } from "react";
 import { segmentTextDocument } from "../domain/textSegmentation";
 import type { ExtractedDocument } from "../domain/types";
 
-interface DocumentInspectorProps {
+type DocumentInspectorProps = {
   document?: ExtractedDocument;
-}
+};
 
 export function DocumentInspector({ document }: DocumentInspectorProps) {
   const [showRawHtml, setShowRawHtml] = useState(false);

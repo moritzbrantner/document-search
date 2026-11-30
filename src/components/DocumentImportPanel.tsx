@@ -9,7 +9,7 @@ import {
 import { isDuplicateSourceUri } from "../domain/duplicateRules";
 import type { DuplicateRule, ExtractedDocument, HtmlDocumentInput } from "../domain/types";
 
-interface DocumentImportPanelProps {
+type DocumentImportPanelProps = {
   duplicateRule: DuplicateRule;
   documents: ExtractedDocument[];
   selectedDocumentId?: string;
@@ -17,12 +17,12 @@ interface DocumentImportPanelProps {
   onImport: (inputs: HtmlDocumentInput[]) => Promise<ImportResult>;
   onSelectDocument: (id: string) => void;
   onDeleteDocument: (id: string) => Promise<void>;
-}
+};
 
-interface ImportResult {
+type ImportResult = {
   imported: number;
   skipped: number;
-}
+};
 
 type ImportOperation = "paste" | "url" | "file" | undefined;
 

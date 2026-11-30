@@ -5,8 +5,8 @@
 import { Database } from "bun:sqlite";
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { createHash } from "node:crypto";
-import { createServer, type Server } from "node:http";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createServer, type Server } from "node:http";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { gzipSync } from "node:zlib";
@@ -87,14 +87,20 @@ beforeEach(async () => {
   });
   await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
   const address = server.address();
-  if (address === null || typeof address === "string") throw new Error("no server port");
+  if (address === null || typeof address === "string") {
+    throw new Error("no server port");
+  }
   base = `http://127.0.0.1:${address.port}`;
 });
 
 afterEach(async () => {
-  for (const corpus of corpora.splice(0)) corpus.close();
+  for (const corpus of corpora.splice(0)) {
+    corpus.close();
+  }
   await new Promise<void>((done) => server.close(() => done()));
-  for (const dir of tempDirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  for (const dir of tempDirs.splice(0)) {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 describe("web capture", () => {
@@ -103,7 +109,9 @@ describe("web capture", () => {
     const report = await corpus.captureUrls([`${base}/old`], { now: clock() });
     expect(report.failed).toEqual([]);
     const [capture] = report.captures;
-    if (!capture) throw new Error("no capture");
+    if (!capture) {
+      throw new Error("no capture");
+    }
 
     expect(capture.requestedUrl).toBe(`${base}/old`);
     expect(capture.finalUrl).toBe(`${base}/page`);
@@ -180,7 +188,9 @@ describe("web capture", () => {
     const { corpus, dir } = await openCorpus();
     const report = await corpus.captureUrls([`${base}/page`, `${base}/mirror`], { now: clock() });
     const [page1, mirror] = report.captures;
-    if (!page1 || !mirror) throw new Error("missing captures");
+    if (!page1 || !mirror) {
+      throw new Error("missing captures");
+    }
 
     expect(mirror.payloadSha256).toBe(page1.payloadSha256);
     expect(mirror.captureId).not.toBe(page1.captureId);

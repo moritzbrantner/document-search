@@ -1,9 +1,9 @@
 import { normalizeSearchableText } from "./textSegmentation";
 
-export interface ParsedPhraseQuery {
+export type ParsedPhraseQuery = {
   searchText: string;
   quotedPhrases: string[];
-}
+};
 
 export function parsePhraseQuery(query: string): ParsedPhraseQuery {
   const phrases: string[] = [];

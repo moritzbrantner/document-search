@@ -7,13 +7,13 @@ import type {
 } from "./types";
 
 /** Text of one physical page of a paged original, already split into paragraphs. */
-export interface ExtractedPage {
+export type ExtractedPage = {
   /** 1-based physical page number. */
   page: number;
   paragraphs: string[];
-}
+};
 
-export interface PagedDocumentInput {
+export type PagedDocumentInput = {
   id: string;
   title: string;
   sourceUri: string;
@@ -21,7 +21,7 @@ export interface PagedDocumentInput {
   pages: readonly ExtractedPage[];
   asset: DocumentAsset;
   extractor: ExtractorIdentity;
-}
+};
 
 /**
  * Builds the shared corpus model for text extracted from a paged binary original (PDF).
@@ -37,7 +37,9 @@ export function extractPagedDocument(input: PagedDocumentInput): ExtractedDocume
   for (const { page, paragraphs: texts } of pages) {
     for (const raw of texts) {
       const text = normalizePageText(raw);
-      if (!text) continue;
+      if (!text) {
+        continue;
+      }
       const ordinal = paragraphs.length;
       paragraphs.push({
         id: `${input.id}:p${ordinal}`,

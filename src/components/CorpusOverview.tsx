@@ -1,8 +1,8 @@
 import type { CorpusStats } from "../domain/types";
 
-interface CorpusOverviewProps {
+type CorpusOverviewProps = {
   stats: CorpusStats;
-}
+};
 
 export function CorpusOverview({ stats }: CorpusOverviewProps) {
   return (

@@ -98,10 +98,14 @@ const COMMANDS: Record<
     options: ["corpus", "out"],
     positionals: 1,
     run: async (corpus, options, [captureId = ""]) => {
-      if (!options.out) throw new UsageError("capture-payload requires --out <file>.");
+      if (!options.out) {
+        throw new UsageError("capture-payload requires --out <file>.");
+      }
       const capture = await corpus.readCapture(captureId);
       const payload = capture && (await corpus.readCapturePayload(captureId));
-      if (!capture || !payload) throw new Error(`No stored payload for capture "${captureId}".`);
+      if (!capture || !payload) {
+        throw new Error(`No stored payload for capture "${captureId}".`);
+      }
       writeFileSync(options.out, payload);
       return {
         captureId,

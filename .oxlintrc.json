@@ -1,0 +1,23 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "oxc"],
+  "categories": {
+    "correctness": "error"
+  },
+  "env": {
+    "browser": true,
+    "es2024": true
+  },
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "warn",
+    "react/only-export-components": ["warn", { "allowConstantExport": true }]
+  },
+  "ignorePatterns": ["dist/**", ".artifacts/**", "test-results/**", "playwright-report/**"],
+  "overrides": [
+    {
+      "files": ["src/filesystem/**/*.ts"],
+      "env": { "browser": false, "node": true }
+    }
+  ]
+}

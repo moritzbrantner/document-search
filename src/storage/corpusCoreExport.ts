@@ -21,64 +21,64 @@ const TEXT_PAYLOAD_MEDIA_TYPE = "text/plain; charset=utf-8";
 export type CorpusRecordType = "source" | "asset" | "segment" | "representation";
 export type CorpusMetadata = Record<string, string>;
 
-export interface CorpusItemRef {
+export type CorpusItemRef = {
   record_type: CorpusRecordType;
   id: string;
-}
+};
 
-export interface CorpusSpan {
+export type CorpusSpan = {
   start: number;
   end: number;
-}
+};
 
-export interface CorpusProvenance {
+export type CorpusProvenance = {
   operation: string;
   producer: string;
   producer_version: string | null;
   inputs: CorpusItemRef[];
   parameters_hash: string | null;
-}
+};
 
-export interface CorpusContentRef {
+export type CorpusContentRef = {
   uri: string;
   hash: string | null;
   media_type: string | null;
   byte_length: number | null;
-}
+};
 
-export interface CorpusSource {
+export type CorpusSource = {
   id: string;
   kind: string;
   uri: string;
   metadata: CorpusMetadata;
-}
+};
 
-export interface CorpusAsset {
+export type CorpusAsset = {
   id: string;
   source_id: string;
   kind: string;
   content: CorpusContentRef;
   metadata: CorpusMetadata;
-}
+};
 
-export interface CorpusSegmentLocator {
+export type CorpusSegmentLocator = {
   byte_range: CorpusSpan | null;
   character_range: CorpusSpan | null;
   page_index: number | null;
   time_range_ms: CorpusSpan | null;
   frame_range: CorpusSpan | null;
   selectors: CorpusMetadata;
-}
+};
 
-export interface CorpusSegment {
+export type CorpusSegment = {
   id: string;
   asset_id: string;
   locator: CorpusSegmentLocator;
   provenance: CorpusProvenance | null;
   metadata: CorpusMetadata;
-}
+};
 
-export interface CorpusRepresentation {
+export type CorpusRepresentation = {
   id: string;
   owner: CorpusItemRef;
   kind: string;
@@ -86,7 +86,7 @@ export interface CorpusRepresentation {
   content: CorpusContentRef | null;
   provenance: CorpusProvenance;
   metadata: CorpusMetadata;
-}
+};
 
 export type CorpusRecord =
   | { record_type: "source"; record: CorpusSource }
@@ -95,13 +95,13 @@ export type CorpusRecord =
   | { record_type: "representation"; record: CorpusRepresentation };
 
 /** Content-addressed text payload referenced by an asset or representation hash. */
-export interface CorpusPayload {
+export type CorpusPayload = {
   hash: string;
   media_type: string;
   text: string;
-}
+};
 
-export interface CorpusCoreBatchV1 {
+export type CorpusCoreBatchV1 = {
   schema: typeof CORPUS_CORE_BATCH_SCHEMA;
   schemaVersion: typeof CORPUS_CORE_BATCH_SCHEMA_VERSION;
   producer: { name: string; revision: string };
@@ -109,13 +109,13 @@ export interface CorpusCoreBatchV1 {
   records: CorpusRecord[];
   /** Payloads in file order (sorted by hash when produced by this module). */
   payloads: CorpusPayload[];
-}
+};
 
 /**
  * One explicit web capture (filesystem corpus `captureUrls`). Its HTTP/capture provenance goes
  * to the Source and Asset records; the extracted text stays a derived Representation.
  */
-export interface WebCaptureExportInput {
+export type WebCaptureExportInput = {
   captureId: string;
   /** The capture's extracted document, or null when no text was extracted. */
   documentId: string | null;
@@ -143,11 +143,11 @@ export interface WebCaptureExportInput {
   producer: string;
   producerVersion: string;
   extractor: string | null;
-}
+};
 
-export interface CorpusCoreBatchOptions {
+export type CorpusCoreBatchOptions = {
   webCaptures?: readonly WebCaptureExportInput[];
-}
+};
 
 const textEncoder = new TextEncoder();
 
@@ -163,7 +163,9 @@ export async function createCorpusCoreBatch(
   const records: CorpusRecord[] = [];
   const payloads = new Map<string, CorpusPayload>();
   const addPayload = (payload: CorpusPayload) => {
-    if (!payloads.has(payload.hash)) payloads.set(payload.hash, payload);
+    if (!payloads.has(payload.hash)) {
+      payloads.set(payload.hash, payload);
+    }
   };
 
   const captures = [...(options.webCaptures ?? [])].sort((left, right) =>
@@ -185,7 +187,9 @@ export async function createCorpusCoreBatch(
 
     if (capture) {
       records.push(...captureSourceAndAsset(capture, sourceId, assetId, document.title));
-      if (capture.payloadText !== null) addPayload(capturePayload(capture));
+      if (capture.payloadText !== null) {
+        addPayload(capturePayload(capture));
+      }
     } else if (document.asset) {
       // A binary original (PDF): the asset is the exact file by hash; its bytes are not a text
       // payload, and the extracted text below is a derived representation.
@@ -308,7 +312,9 @@ export async function createCorpusCoreBatch(
         heading_path: JSON.stringify(denseHeadingPath(paragraph.headingPath)),
         paragraph_ordinal: String(paragraph.ordinal),
       };
-      if (paragraph.sourceSelector) metadata.source_selector = paragraph.sourceSelector;
+      if (paragraph.sourceSelector) {
+        metadata.source_selector = paragraph.sourceSelector;
+      }
 
       records.push({
         record_type: "segment",
@@ -334,11 +340,15 @@ export async function createCorpusCoreBatch(
 
   // Captures without extracted text still export their exact HTTP payload as Source + Asset.
   for (const capture of captures) {
-    if (capture.documentId !== null) continue;
+    if (capture.documentId !== null) {
+      continue;
+    }
     const sourceId = await deriveCorpusId("source", [PRODUCER_NAME, capture.captureId]);
     const assetId = await deriveCorpusId("asset", [sourceId]);
     records.push(...captureSourceAndAsset(capture, sourceId, assetId, null));
-    if (capture.payloadText !== null) addPayload(capturePayload(capture));
+    if (capture.payloadText !== null) {
+      addPayload(capturePayload(capture));
+    }
   }
 
   return {
@@ -367,8 +377,12 @@ export function serializeCorpusCoreBatch(batch: CorpusCoreBatchV1): string {
 /** Parses a JSON Lines batch without browser APIs; fails closed on anything unexpected. */
 export function parseCorpusCoreBatch(text: string): CorpusCoreBatchV1 {
   const lines = text.split("\n");
-  if (lines.at(-1) === "") lines.pop();
-  if (lines.length === 0) throw new Error("Corpus-core batch is empty.");
+  if (lines.at(-1) === "") {
+    lines.pop();
+  }
+  if (lines.length === 0) {
+    throw new Error("Corpus-core batch is empty.");
+  }
 
   const header = parseLine(lines[0]!, 1);
   if (header.schema !== CORPUS_CORE_BATCH_SCHEMA) {
@@ -392,8 +406,9 @@ export function parseCorpusCoreBatch(text: string): CorpusCoreBatchV1 {
     const lineNumber = index + 2;
     const value = parseLine(line, lineNumber);
     const keys = Object.keys(value);
-    if (keys.length !== 1)
+    if (keys.length !== 1) {
       throw new Error(`Line ${lineNumber} must hold exactly one record or payload.`);
+    }
     if (keys[0] === "record") {
       const record = value.record;
       if (
@@ -471,14 +486,18 @@ function captureSourceAndAsset(
     requested_url: capture.requestedUrl,
     retrieved_at: capture.retrievedAt,
   };
-  if (title !== null) sourceMetadata.title = title;
+  if (title !== null) {
+    sourceMetadata.title = title;
+  }
   const assetMetadata: CorpusMetadata = {
     content_basis: "http_payload",
     warc_file: capture.warcPath,
     warc_file_sha256: capture.warcSha256,
     warc_record_id: capture.warcRecordId,
   };
-  if (capture.contentEncoding !== null) assetMetadata.content_encoding = capture.contentEncoding;
+  if (capture.contentEncoding !== null) {
+    assetMetadata.content_encoding = capture.contentEncoding;
+  }
   const mediaType = capture.contentType?.split(";", 1)[0]?.trim().toLowerCase() ?? "";
   return [
     {
@@ -556,7 +575,9 @@ function parseLine(line: string, lineNumber: number): Record<string, unknown> {
   } catch {
     throw new Error(`Line ${lineNumber} is not valid JSON.`);
   }
-  if (!isObject(value)) throw new Error(`Line ${lineNumber} is not a JSON object.`);
+  if (!isObject(value)) {
+    throw new Error(`Line ${lineNumber} is not a JSON object.`);
+  }
   return value;
 }
 
@@ -565,7 +586,7 @@ function isObject(value: unknown): value is Record<string, unknown> {
 }
 
 function compareCodeUnits(left: string, right: string): number {
-  return left < right ? -1 : left > right ? 1 : 0;
+  return left < right ? -1 : Number(left > right);
 }
 
 function scalarLength(text: string): number {

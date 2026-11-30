@@ -63,17 +63,17 @@ export function extractHtmlDocument(input: HtmlDocumentInput): ExtractedDocument
 
 type ActiveHeading = { level: number; text: string };
 
-interface ParsedBlock {
+type ParsedBlock = {
   text: string;
   selector?: string;
   headingPath: string[];
-}
+};
 
-interface ParsedHtml {
+type ParsedHtml = {
   title: string;
   firstH1: string;
   blocks: ParsedBlock[];
-}
+};
 
 function parseHtml(html: string): ParsedHtml {
   if (typeof DOMParser !== "undefined") {
@@ -145,11 +145,11 @@ function createSelector(element: Element): string {
   return parts.join(" > ");
 }
 
-interface TreeNode {
+type TreeNode = {
   tagName: string;
   children: TreeNode[];
   text: string;
-}
+};
 
 function parseWithFallbackTree(html: string): ParsedHtml {
   const root: TreeNode = { tagName: "root", children: [], text: "" };

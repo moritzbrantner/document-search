@@ -10,12 +10,12 @@ const EMPTY_FILTERS: SearchFilterState = {
   documentIds: [],
 };
 
-interface SearchPanelProps {
+type SearchPanelProps = {
   disabled: boolean;
   documents: ExtractedDocument[];
   request: SearchRequestState;
   onSearch: (request: SearchRequestState) => Promise<void>;
-}
+};
 
 export function SearchPanel({ disabled, documents, request, onSearch }: SearchPanelProps) {
   const [draft, setDraft] = useState(request);
@@ -34,7 +34,7 @@ export function SearchPanel({ disabled, documents, request, onSearch }: SearchPa
       className="search-form"
       onSubmit={(event) => {
         event.preventDefault();
-        void onSearch(draft);
+        onSearch(draft).catch((error) => console.error(error));
       }}
     >
       <div className="search-row">

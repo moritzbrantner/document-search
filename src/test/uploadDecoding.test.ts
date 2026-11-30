@@ -1,6 +1,5 @@
-import { createHash } from "node:crypto";
-
 import { expect, test } from "bun:test";
+import { createHash } from "node:crypto";
 
 import { decodeUploadedBytes, parseUploadedDocument } from "../domain/documentImport";
 import { extractHtmlDocument } from "../domain/htmlExtraction";

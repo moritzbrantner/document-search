@@ -10,10 +10,11 @@
     "typecheck": "tsc -b",
     "format": "oxfmt --write .",
     "format:check": "oxfmt --check .",
-    "lint": "eslint .",
+    "lint": "oxlint .",
     "preview": "vite preview",
     "test:e2e": "playwright test",
-    "corpus": "bun src/filesystem/cli.ts"
+    "corpus": "bun src/filesystem/cli.ts",
+    "lint:fix": "oxlint --fix ."
   },
   "dependencies": {
     "@moritzbrantner/nlp-stack-wasm": "github:moritzbrantner/nlp-stack-wasm#42e0b91c6b8582d2e61bc516cfa8f4c297c26c03",
@@ -23,7 +24,6 @@
     "react-dom": "^19.2.6"
   },
   "devDependencies": {
-    "@eslint/js": "10.0.1",
     "@playwright/test": "1.65.1",
     "@tailwindcss/vite": "4.3.5",
     "@types/bun": "1.4.5",
@@ -31,14 +31,11 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.0",
-    "eslint": "10.15.0",
-    "eslint-plugin-react-hooks": "7.1.1",
-    "eslint-plugin-react-refresh": "0.5.8",
-    "globals": "17.14.0",
     "oxfmt": "0.80.0",
+    "oxlint": "1.95.0",
+    "oxlint-tsgolint": "7.0.2009",
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.74.0",
     "vite": "8.4.0"
   },
   "trustedDependencies": [

@@ -41,7 +41,9 @@ function textContent(lines: PageLines): string {
   // One Tj per line, lines 28pt apart, so every line is one text item on its own baseline.
   const operations = ["BT", "/F1 12 Tf", "72 720 Td"];
   lines.forEach((line, index) => {
-    if (index > 0) operations.push("0 -28 Td");
+    if (index > 0) {
+      operations.push("0 -28 Td");
+    }
     operations.push(`${pdfString(line)} Tj`);
   });
   operations.push("ET");
@@ -58,7 +60,9 @@ function assemble(objects: readonly string[], trailerEntries: string): Uint8Arra
   });
   const xrefOffset = body.length;
   body += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
-  for (const offset of offsets) body += `${String(offset).padStart(10, "0")} 00000 n \n`;
+  for (const offset of offsets) {
+    body += `${String(offset).padStart(10, "0")} 00000 n \n`;
+  }
   body += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R${trailerEntries} >>\n`;
   body += `startxref\n${xrefOffset}\n%%EOF\n`;
   // Every character is below U+0100, so Latin-1 maps characters to bytes one to one.

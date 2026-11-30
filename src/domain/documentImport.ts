@@ -11,7 +11,7 @@ const ORIGINAL_MEDIA_TYPES = {
   text: "text/plain",
 } as const satisfies Record<UploadedDocumentFormat, string>;
 
-export interface UploadedDocumentSource {
+export type UploadedDocumentSource = {
   name: string;
   mimeType?: string;
   content: string;
@@ -22,14 +22,14 @@ export interface UploadedDocumentSource {
    * is recorded (see `decodeUploadedBytes`).
    */
   originalContent?: string | null;
-}
+};
 
-export interface DecodedUpload {
+export type DecodedUpload = {
   /** Text used for import, decoded like `File.text()` (UTF-8, leading BOM removed). */
   content: string;
   /** Lossless UTF-8 text of the exact bytes (BOM kept), or `null` if decoding was lossy. */
   originalContent: string | null;
-}
+};
 
 /** Decodes uploaded bytes and reports whether the decoded text reproduces them exactly. */
 export function decodeUploadedBytes(bytes: Uint8Array): DecodedUpload {

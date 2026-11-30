@@ -15,8 +15,12 @@ const tempDirs: string[] = [];
 const corpora: FilesystemCorpus[] = [];
 
 afterEach(() => {
-  for (const corpus of corpora.splice(0)) corpus.close();
-  for (const dir of tempDirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  for (const corpus of corpora.splice(0)) {
+    corpus.close();
+  }
+  for (const dir of tempDirs.splice(0)) {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 function tempDir(label: string): string {

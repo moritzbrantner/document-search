@@ -1,36 +1,36 @@
 /** The imported content exactly as uploaded, before normalization to HTML. */
-export interface OriginalDocumentContent {
+export type OriginalDocumentContent = {
   content: string;
   mediaType: "text/html" | "text/markdown" | "text/plain";
-}
+};
 
-export interface HtmlDocumentInput {
+export type HtmlDocumentInput = {
   id?: string;
   title?: string;
   sourceUri?: string;
   html: string;
   importedAt: string;
   original?: OriginalDocumentContent;
-}
+};
 
 /** Identity of the extraction library and configuration that derived a document's text. */
-export interface ExtractorIdentity {
+export type ExtractorIdentity = {
   name: string;
   version: string;
   configuration: Record<string, string | number | boolean>;
-}
+};
 
 /** The binary original a document's text was extracted from (absent for text imports). */
-export interface DocumentAsset {
+export type DocumentAsset = {
   mediaType: "application/pdf";
   /** SHA-256 of the exact original bytes. */
   sha256: string;
   byteLength: number;
   /** Physical page count, including pages without text. */
   pageCount: number;
-}
+};
 
-export interface ExtractedParagraph {
+export type ExtractedParagraph = {
   id: string;
   documentId: string;
   ordinal: number;
@@ -39,9 +39,9 @@ export interface ExtractedParagraph {
   headingPath: string[];
   /** 1-based physical page of a paged original (PDF); absent for text imports. */
   page?: number;
-}
+};
 
-export interface ExtractedDocument {
+export type ExtractedDocument = {
   id: string;
   title: string;
   sourceUri?: string;
@@ -61,28 +61,28 @@ export interface ExtractedDocument {
     paragraphs: number;
     uniqueWords: number;
   };
-}
+};
 
-export interface CorpusSnapshot {
+export type CorpusSnapshot = {
   schemaVersion: 1;
   documents: ExtractedDocument[];
   exportedAt: string;
-}
+};
 
-export interface SourceSpanBatchV1 {
+export type SourceSpanBatchV1 = {
   schema: "source_span_interchange";
   schemaVersion: 1;
   producer: SourceProducerV1;
   sources: SourceRecordV1[];
   spans: SourceSpanRecordV1[];
-}
+};
 
-export interface SourceProducerV1 {
+export type SourceProducerV1 = {
   name: string;
   revision: string;
-}
+};
 
-export interface SourceRecordV1 {
+export type SourceRecordV1 = {
   id: string;
   kind: string;
   revision: string;
@@ -92,9 +92,9 @@ export interface SourceRecordV1 {
   language?: string;
   contentHash: string;
   metadata: Record<string, unknown>;
-}
+};
 
-export interface SourceSpanRecordV1 {
+export type SourceSpanRecordV1 = {
   id: string;
   sourceId: string;
   sequence: number;
@@ -103,7 +103,7 @@ export interface SourceSpanRecordV1 {
   language?: string;
   locator: SourceLocatorV1;
   metadata: Record<string, unknown>;
-}
+};
 
 export type SourceLocatorV1 =
   | {
@@ -125,35 +125,35 @@ export type SourceLocatorV1 =
 
 export type DuplicateRule = "same-page" | "same-content" | "same-page-or-content";
 
-export interface ImportPreferences {
+export type ImportPreferences = {
   duplicateRule: DuplicateRule;
-}
+};
 
-export interface SearchFilterState {
+export type SearchFilterState = {
   titleContains: string;
   sourceContains: string;
   importedFrom: string;
   importedTo: string;
   documentIds: string[];
-}
+};
 
-export interface SearchRequestState {
+export type SearchRequestState = {
   query: string;
   topK: number;
   mode: "hybrid" | "lexical" | "semantic";
   requireQuotedPhrases: boolean;
   fuzzy?: boolean;
   filters?: SearchFilterState;
-}
+};
 
-export interface FuzzyTermMatchView {
+export type FuzzyTermMatchView = {
   queryTerm: string;
   matchedTerm: string;
   editDistance: number;
   similarity: number;
-}
+};
 
-export interface SearchResultView {
+export type SearchResultView = {
   documentId: string;
   documentTitle: string;
   chunkId: string;
@@ -164,13 +164,13 @@ export interface SearchResultView {
   page?: number;
   exactPhraseMatches: string[];
   fuzzyMatches: FuzzyTermMatchView[];
-}
+};
 
-export interface CorpusStats {
+export type CorpusStats = {
   documents: number;
   words: number;
   sentences: number;
   paragraphs: number;
   uniqueWords: number;
   topTerms: Array<{ term: string; count: number }>;
-}
+};
