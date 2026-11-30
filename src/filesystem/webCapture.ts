@@ -16,7 +16,7 @@ export const WEB_CAPTURE_USER_AGENT = `${WEB_CAPTURE_PRODUCER}/${WEB_CAPTURE_VER
 
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
 
-export interface HttpCaptureOptions {
+export type HttpCaptureOptions = {
   /** Maximum redirect hops before the capture fails; default 10. */
   maxRedirects?: number;
   /** Maximum entity-body size per response; default 64 MiB. */
@@ -25,9 +25,9 @@ export interface HttpCaptureOptions {
   timeoutMs?: number;
   /** Clock for retrieval timestamps (ISO 8601); default `new Date().toISOString()`. */
   now?: () => string;
-}
+};
 
-export interface HttpExchange {
+export type HttpExchange = {
   request: {
     method: "GET";
     url: string;
@@ -48,14 +48,14 @@ export interface HttpExchange {
   };
   /** ISO timestamp of the moment the request was sent. */
   retrievedAt: string;
-}
+};
 
-export interface HttpCaptureResult {
+export type HttpCaptureResult = {
   requestedUrl: string;
   finalUrl: string;
   /** Every request/response of the redirect chain; the last one is the final response. */
   exchanges: HttpExchange[];
-}
+};
 
 /** Fetches `url` (http/https only), recording each redirect hop. */
 export async function captureHttp(
@@ -99,15 +99,17 @@ export function parseHttpUrl(value: string): URL {
   return url;
 }
 
-export interface ParsedContentType {
+export type ParsedContentType = {
   /** Lowercase `type/subtype`, or null without a Content-Type header. */
   mediaType: string | null;
   /** Lowercase charset parameter, or null. */
   charset: string | null;
-}
+};
 
 export function parseContentType(value: string | undefined): ParsedContentType {
-  if (value === undefined) return { mediaType: null, charset: null };
+  if (value === undefined) {
+    return { mediaType: null, charset: null };
+  }
   const [type = "", ...parameters] = value.split(";");
   const charset = parameters
     .map((parameter) => parameter.trim().match(/^charset\s*=\s*"?([^";]+)"?$/i)?.[1])
@@ -127,10 +129,15 @@ export function decodeContentCoding(body: Uint8Array, headers: HeaderList): Uint
     .reverse();
   let decoded = body;
   for (const coding of codings) {
-    if (coding === "gzip" || coding === "x-gzip") decoded = new Uint8Array(gunzipSync(decoded));
-    else if (coding === "deflate") decoded = new Uint8Array(inflateSync(decoded));
-    else if (coding === "br") decoded = new Uint8Array(brotliDecompressSync(decoded));
-    else throw new Error(`Unsupported Content-Encoding "${coding}".`);
+    if (coding === "gzip" || coding === "x-gzip") {
+      decoded = new Uint8Array(gunzipSync(decoded));
+    } else if (coding === "deflate") {
+      decoded = new Uint8Array(inflateSync(decoded));
+    } else if (coding === "br") {
+      decoded = new Uint8Array(brotliDecompressSync(decoded));
+    } else {
+      throw new Error(`Unsupported Content-Encoding "${coding}".`);
+    }
   }
   return decoded;
 }

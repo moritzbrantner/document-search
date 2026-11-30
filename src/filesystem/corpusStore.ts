@@ -72,7 +72,7 @@ import {
 export type PdfFailureStatus = "no-text" | "encrypted" | "malformed" | "limit-exceeded";
 
 /** Text extracted from a paged binary original (PDF), per physical page. */
-export interface PagedTextResult {
+export type PagedTextResult = {
   kind: "pages";
   mediaType: "application/pdf";
   /** The original's own title, if any; the file name is used otherwise. */
@@ -81,21 +81,21 @@ export interface PagedTextResult {
   pageCount: number;
   /** Pages with text, numbered from 1; pages without text may be omitted. */
   pages: ExtractedPage[];
-}
+};
 
 /** An explicit outcome for a supported file whose text cannot be indexed. */
-export interface ParserOutcome {
+export type ParserOutcome = {
   kind: "outcome";
   status: PdfFailureStatus;
   /** Non-empty human-readable reason. */
   detail: string;
-}
+};
 
 /** Text adapters return the shared document-import input; binary adapters pages or an outcome. */
 export type ParserResult = HtmlDocumentInput | PagedTextResult | ParserOutcome;
 
 /** Turns the raw bytes of one supported file into a document input or an explicit outcome. */
-export interface ParserAdapter {
+export type ParserAdapter = {
   /** Stable parser id, recorded per source; changing it re-parses the source. */
   id: string;
   /** Whether this adapter handles the POSIX path below the scanned root. */
@@ -111,16 +111,16 @@ export interface ParserAdapter {
     bytes: Uint8Array;
     importedAt: string;
   }): ParserResult | Promise<ParserResult>;
-}
+};
 
-export interface IngestOptions {
+export type IngestOptions = {
   /** ISO timestamp for new or changed documents; defaults to now. */
   importedAt?: string;
   /** Parser adapters in priority order (first match wins); defaults to DEFAULT_PARSER_ADAPTERS. */
   parsers?: readonly ParserAdapter[];
-}
+};
 
-export interface IngestReport {
+export type IngestReport = {
   root: string;
   files: number;
   added: number;
@@ -128,10 +128,10 @@ export interface IngestReport {
   unchanged: number;
   removed: number;
   unsupported: number;
-}
+};
 
 /** One file path ("path alias") below one or more scanned roots. */
-export interface FilesystemSource {
+export type FilesystemSource = {
   sourceUri: string;
   /**
    * The most specific (longest) scanned root containing the file, when overlapping roots were
@@ -150,7 +150,7 @@ export interface FilesystemSource {
   documentId: string | null;
   /** Human-readable reason, present exactly for failure outcomes. */
   detail?: string;
-}
+};
 
 export type SearchIndexState = "missing" | "stale" | "current";
 
@@ -160,18 +160,18 @@ export const WEB_CAPTURE_EXTRACTOR = "web-capture/document-import";
 export type CaptureOptions = HttpCaptureOptions;
 
 /** One hop of a capture's redirect chain; the last hop is the final response. */
-export interface WebCaptureHop {
+export type WebCaptureHop = {
   url: string;
   status: number;
   location: string | null;
   retrievedAt: string;
-}
+};
 
 /**
  * One explicit retrieval of one requested URL. Every capture is its own record (and, when its
  * text was extracted, its own document), even when its payload bytes equal another capture's.
  */
-export interface WebCapture {
+export type WebCapture = {
   captureId: string;
   requestedUrl: string;
   finalUrl: string;
@@ -207,14 +207,14 @@ export interface WebCapture {
     reason: string | null;
   };
   documentId: string | null;
-}
+};
 
-export interface CaptureReport {
+export type CaptureReport = {
   captures: WebCapture[];
   failed: { url: string; error: string }[];
-}
+};
 
-export interface FilesystemCorpus {
+export type FilesystemCorpus = {
   ingestFolder(root: string, options?: IngestOptions): Promise<IngestReport>;
   listSources(): Promise<FilesystemSource[]>;
   resolveSource(filePath: string): Promise<FilesystemSource | undefined>;
@@ -232,7 +232,7 @@ export interface FilesystemCorpus {
   readCapturePayload(captureId: string): Promise<Uint8Array | undefined>;
   readCaptureWarc(captureId: string): Promise<Uint8Array | undefined>;
   close(): void;
-}
+};
 
 /** The browser upload import (HTML, Markdown, plain text) as a filesystem parser adapter. */
 export const DOCUMENT_IMPORT_ADAPTER: ParserAdapter = {
@@ -274,7 +274,7 @@ export async function openFilesystemCorpus(corpusDir: string): Promise<Filesyste
   return new SqliteFilesystemCorpus(directory, database);
 }
 
-interface SourceRow {
+type SourceRow = {
   source_uri: string;
   root: string;
   relative_path: string;
@@ -284,7 +284,7 @@ interface SourceRow {
   parser: string | null;
   document_id: string | null;
   detail: string | null;
-}
+};
 
 /**
  * Source rows with the root membership a `FilesystemSource` reports: the most specific (longest)
@@ -299,12 +299,12 @@ const SOURCE_ROWS_SQL = `SELECT s.source_uri, r.root, r.relative_path, s.sha256,
     ORDER BY length(m.root) DESC, m.root LIMIT 1
   )`;
 
-interface IndexManifest {
+type IndexManifest = {
   schema: typeof INDEX_MANIFEST_SCHEMA;
   schemaVersion: typeof INDEX_MANIFEST_SCHEMA_VERSION;
   documents: number;
   corpusDigest: string;
-}
+};
 
 function migrate(database: Database): void {
   const { user_version: version } = database
@@ -319,9 +319,15 @@ function migrate(database: Database): void {
     );
   }
   database.transaction(() => {
-    if (version < 1) createSchemaV1(database);
-    if (version < 2) createSchemaV2(database);
-    if (version < 3) createSchemaV3(database);
+    if (version < 1) {
+      createSchemaV1(database);
+    }
+    if (version < 2) {
+      createSchemaV2(database);
+    }
+    if (version < 3) {
+      createSchemaV3(database);
+    }
     database.run(`PRAGMA user_version = ${SCHEMA_VERSION}`);
   })();
 }
@@ -457,21 +463,16 @@ class SqliteFilesystemCorpus implements FilesystemCorpus {
       const parser = parsers.find((candidate) => candidate.supports(relativePath));
       const extractorKey = parser?.extractor ? canonicalJson(parser.extractor) : null;
       report.files += 1;
-      if (!parser) report.unsupported += 1;
+      if (!parser) {
+        report.unsupported += 1;
+      }
       seen.add(sourceUri);
 
       this.storePayload(hash, bytes);
       const existing = findSource.get(sourceUri);
       // A file first reached through another, overlapping root is unchanged: only its root
       // membership is new, not its bytes, its parser or its extractor.
-      const change =
-        existing === null
-          ? "added"
-          : existing.sha256 === hash &&
-              existing.parser === (parser?.id ?? null) &&
-              existing.extractor === extractorKey
-            ? "unchanged"
-            : "updated";
+      const change = sourceChange(existing, hash, parser?.id ?? null, extractorKey);
       report[change] += 1;
       const result =
         change === "unchanged" || !parser
@@ -496,7 +497,9 @@ class SqliteFilesystemCorpus implements FilesystemCorpus {
 
     const ingest = this.database.transaction(() => {
       for (const source of planned) {
-        if (source.change !== "unchanged") this.writeSource(source, importedAt);
+        if (source.change !== "unchanged") {
+          this.writeSource(source, importedAt);
+        }
         this.database.run(
           "INSERT OR REPLACE INTO source_roots (source_uri, root, relative_path) VALUES (?, ?, ?)",
           [source.sourceUri, resolvedRoot, source.relativePath],
@@ -511,7 +514,9 @@ class SqliteFilesystemCorpus implements FilesystemCorpus {
         )
         .all(resolvedRoot);
       for (const { source_uri: sourceUri, relative_path: relativePath } of members) {
-        if (seen.has(sourceUri)) continue;
+        if (seen.has(sourceUri)) {
+          continue;
+        }
         report.removed += 1;
         this.database.run("DELETE FROM source_roots WHERE source_uri = ? AND root = ?", [
           sourceUri,
@@ -650,7 +655,9 @@ class SqliteFilesystemCorpus implements FilesystemCorpus {
 
   async readCaptureWarc(captureId: string): Promise<Uint8Array | undefined> {
     const capture = await this.readCapture(captureId);
-    if (!capture) return undefined;
+    if (!capture) {
+      return undefined;
+    }
     const path = join(this.directory, ...capture.warc.path.split("/"));
     return existsSync(path) ? new Uint8Array(readFileSync(path)) : undefined;
   }
@@ -674,7 +681,9 @@ class SqliteFilesystemCorpus implements FilesystemCorpus {
     );
     if (extractorKey !== null) {
       const cached = findExtraction.get(source.sha256, parser.id, extractorKey);
-      if (cached) return JSON.parse(cached.result) as ParserResult;
+      if (cached) {
+        return JSON.parse(cached.result) as ParserResult;
+      }
     }
 
     const name = basename(fileURLToPath(source.sourceUri));
@@ -706,7 +715,12 @@ class SqliteFilesystemCorpus implements FilesystemCorpus {
     const { parser, result } = source;
     const outcome = result && isOutcome(result) ? result : undefined;
     const documentId = parser && !outcome ? documentIdSync(source.sourceUri) : null;
-    const status = !parser ? "unsupported" : outcome ? outcome.status : "parsed";
+    let status: string;
+    if (!parser) {
+      status = "unsupported";
+    } else {
+      status = outcome ? outcome.status : "parsed";
+    }
     this.database.run(
       `INSERT INTO sources
          (source_uri, sha256, byte_length, status, parser, document_id, extractor, detail)
@@ -1135,7 +1149,9 @@ function buildCaptureWarc(
       );
     }
     records.push(serializeWarcRecord(headers, block));
-    if (isFinal) responseRecordId = responseId;
+    if (isFinal) {
+      responseRecordId = responseId;
+    }
   });
   return { bytes: concatBytes(records), responseRecordId };
 }
@@ -1199,7 +1215,7 @@ function toFilesystemSource(row: SourceRow): FilesystemSource {
   };
 }
 
-interface PlannedSource {
+type PlannedSource = {
   relativePath: string;
   sourceUri: string;
   sha256: string;
@@ -1210,7 +1226,7 @@ interface PlannedSource {
   extractorKey: string | null;
   /** Parser result for an added or updated source with a parser. */
   result: ParserResult | undefined;
-}
+};
 
 function isOutcome(result: ParserResult): result is ParserOutcome {
   return (result as { kind?: unknown }).kind === "outcome";
@@ -1252,8 +1268,22 @@ function sha256Hex(bytes: Uint8Array): string {
   return createHash("sha256").update(bytes).digest("hex");
 }
 
+function sourceChange(
+  existing: { sha256: string; parser: string | null; extractor: string | null } | null,
+  hash: string,
+  parser: string | null,
+  extractor: string | null,
+): "added" | "unchanged" | "updated" {
+  if (existing === null) {
+    return "added";
+  }
+  return existing.sha256 === hash && existing.parser === parser && existing.extractor === extractor
+    ? "unchanged"
+    : "updated";
+}
+
 function compareCodeUnits(left: string, right: string): number {
-  return left < right ? -1 : left > right ? 1 : 0;
+  return left < right ? -1 : Number(left > right);
 }
 
 function errorMessage(error: unknown): string {

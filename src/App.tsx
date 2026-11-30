@@ -49,10 +49,10 @@ const DEFAULT_SEARCH_REQUEST: SearchRequestState = {
 const DOCUMENTS_QUERY_KEY = ["documents"] as const;
 const EMPTY_DOCUMENTS: ExtractedDocument[] = [];
 
-interface ImportResult {
+type ImportResult = {
   imported: number;
   skipped: number;
-}
+};
 
 function App() {
   const [selectedDocumentId, setSelectedDocumentId] = useState<string>();

@@ -1,10 +1,10 @@
 import type { ExtractedDocument, SearchResultView } from "../domain/types";
 
-interface SearchResultsProps {
+type SearchResultsProps = {
   documents: ExtractedDocument[];
   results: SearchResultView[];
   onSelectResult: (result: SearchResultView) => void;
-}
+};
 
 export function SearchResults({ documents, results, onSelectResult }: SearchResultsProps) {
   return (
@@ -15,9 +15,11 @@ export function SearchResults({ documents, results, onSelectResult }: SearchResu
       </div>
       {documents.length === 0 ? (
         <div className="empty-row">Import HTML documents to search.</div>
-      ) : results.length === 0 ? (
+      ) : null}
+      {documents.length > 0 && results.length === 0 ? (
         <div className="empty-row">No results to show.</div>
-      ) : (
+      ) : null}
+      {documents.length > 0 && results.length > 0 ? (
         <div className="result-list">
           {results.map((result) => {
             const document = documents.find((candidate) => candidate.id === result.documentId);
@@ -66,7 +68,7 @@ export function SearchResults({ documents, results, onSelectResult }: SearchResu
             );
           })}
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

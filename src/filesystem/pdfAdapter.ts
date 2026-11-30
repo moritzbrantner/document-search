@@ -21,12 +21,12 @@ import { getDocument, VerbosityLevel, version } from "pdfjs-dist/legacy/build/pd
 import type { ExtractorIdentity } from "../domain/types";
 import type { ParserAdapter, ParserResult } from "./corpusStore";
 
-export interface PdfTextAdapterOptions {
+export type PdfTextAdapterOptions = {
   /** Files larger than this many bytes get `limit-exceeded` without being opened. */
   maxBytes?: number;
   /** PDFs with more physical pages get `limit-exceeded`. */
   maxPages?: number;
-}
+};
 
 export const PDF_TEXT_ADAPTER_ID = "pdf-text";
 
@@ -115,7 +115,9 @@ async function extractPdfText(
         return outcome("malformed", `Page ${pageNumber} could not be read: ${errorMessage(error)}`);
       }
       const paragraphs = paragraphsOf(items);
-      if (paragraphs.length > 0) pages.push({ page: pageNumber, paragraphs });
+      if (paragraphs.length > 0) {
+        pages.push({ page: pageNumber, paragraphs });
+      }
     }
     if (pages.length === 0) {
       return outcome(
@@ -127,7 +129,9 @@ async function extractPdfText(
     let title: string | null = null;
     try {
       const info = (await document.getMetadata()).info as { Title?: unknown } | undefined;
-      if (typeof info?.Title === "string" && info.Title.trim()) title = info.Title;
+      if (typeof info?.Title === "string" && info.Title.trim()) {
+        title = info.Title;
+      }
     } catch {
       // A broken information dictionary only loses the title.
     }
@@ -137,32 +141,40 @@ async function extractPdfText(
   }
 }
 
-interface TextLine {
+type TextLine = {
   text: string;
   y: number;
   size: number;
-}
+};
 
 /** Groups PDF.js text items of one page into paragraphs (see the module comment). */
 function paragraphsOf(items: readonly unknown[]): string[] {
   const lines: TextLine[] = [];
   let current: TextLine | undefined;
   const finish = () => {
-    if (current && current.text.trim()) lines.push(current);
+    if (current && current.text.trim()) {
+      lines.push(current);
+    }
     current = undefined;
   };
   for (const item of items) {
-    if (!isTextItem(item)) continue;
+    if (!isTextItem(item)) {
+      continue;
+    }
     const y = item.transform[5] ?? 0;
     const size = Math.hypot(item.transform[2] ?? 0, item.transform[3] ?? 0) || item.height || 1;
-    if (current && Math.abs(y - current.y) > Math.max(size, current.size) / 2) finish();
+    if (current && Math.abs(y - current.y) > Math.max(size, current.size) / 2) {
+      finish();
+    }
     if (current) {
       current.text += item.str;
       current.size = Math.max(current.size, size);
     } else {
       current = { text: item.str, y, size };
     }
-    if (item.hasEOL) finish();
+    if (item.hasEOL) {
+      finish();
+    }
   }
   finish();
 
@@ -172,7 +184,9 @@ function paragraphsOf(items: readonly unknown[]): string[] {
     const gap = previous ? previous.y - line.y : 0;
     const size = previous ? Math.max(previous.size, line.size) : line.size;
     const text = line.text.normalize("NFC").replace(/\s+/gu, " ").trim();
-    if (!text) continue;
+    if (!text) {
+      continue;
+    }
     if (previous && gap >= 0 && gap <= PARAGRAPH_GAP_FACTOR * size) {
       paragraphs[paragraphs.length - 1] += ` ${text}`;
     } else {
@@ -202,7 +216,9 @@ function outcome(
 }
 
 function positiveInteger(value: number | undefined, fallback: number, name: string): number {
-  if (value === undefined) return fallback;
+  if (value === undefined) {
+    return fallback;
+  }
   if (!Number.isInteger(value) || value <= 0) {
     throw new Error(`PDF text adapter option ${name} must be a positive integer, got ${value}.`);
   }

@@ -15,18 +15,20 @@ const textEncoder = new TextEncoder();
 
 export type HeaderList = readonly (readonly [string, string])[];
 
-export interface WarcRecord {
+export type WarcRecord = {
   /** WARC named fields in file order (`WARC-Type`, `WARC-Record-ID`, ...). */
   headers: HeaderList;
   /** The record block exactly as stored. */
   block: Uint8Array;
-}
+};
 
 /** Serializes one WARC record; `Content-Length` is computed from the block. */
 export function serializeWarcRecord(headers: HeaderList, block: Uint8Array): Uint8Array {
   const lines = [WARC_VERSION];
   for (const [name, value] of headers) {
-    if (name.toLowerCase() === "content-length") continue;
+    if (name.toLowerCase() === "content-length") {
+      continue;
+    }
     assertFieldText(name, value);
     lines.push(`${name}: ${value}`);
   }
@@ -42,7 +44,9 @@ export function parseWarc(bytes: Uint8Array): WarcRecord[] {
   let offset = 0;
   while (offset < bytes.byteLength) {
     const headEnd = indexOfSequence(bytes, HEADER_END, offset);
-    if (headEnd < 0) throw new Error(`WARC record at byte ${offset} has no header terminator.`);
+    if (headEnd < 0) {
+      throw new Error(`WARC record at byte ${offset} has no header terminator.`);
+    }
     const lines = new TextDecoder("utf-8", { fatal: true })
       .decode(bytes.subarray(offset, headEnd))
       .split(CRLF);
@@ -51,7 +55,9 @@ export function parseWarc(bytes: Uint8Array): WarcRecord[] {
     }
     const headers: [string, string][] = lines.slice(1).map((line) => {
       const colon = line.indexOf(":");
-      if (colon <= 0) throw new Error(`Malformed WARC header line "${line}".`);
+      if (colon <= 0) {
+        throw new Error(`Malformed WARC header line "${line}".`);
+      }
       return [line.slice(0, colon), line.slice(colon + 1).trim()];
     });
     const length = Number(headerValue(headers, "Content-Length"));
@@ -98,7 +104,9 @@ export function splitHttpBlock(block: Uint8Array): {
   body: Uint8Array;
 } {
   const headEnd = indexOfSequence(block, HEADER_END, 0);
-  if (headEnd < 0) throw new Error("HTTP block has no header terminator.");
+  if (headEnd < 0) {
+    throw new Error("HTTP block has no header terminator.");
+  }
   const [startLine = "", ...lines] = new TextDecoder("latin1")
     .decode(block.subarray(0, headEnd))
     .split(CRLF);
@@ -132,7 +140,9 @@ export function deterministicRecordId(...parts: string[]): string {
 /** WARC-Date: ISO 8601 UTC; millisecond precision is kept when present (WARC 1.1). */
 export function warcDate(iso: string): string {
   const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) throw new Error(`Invalid WARC date "${iso}".`);
+  if (Number.isNaN(date.getTime())) {
+    throw new Error(`Invalid WARC date "${iso}".`);
+  }
   return date.toISOString().replace(".000Z", "Z");
 }
 
@@ -152,7 +162,9 @@ const HEADER_END = textEncoder.encode(`${CRLF}${CRLF}`);
 function indexOfSequence(bytes: Uint8Array, sequence: Uint8Array, from: number): number {
   outer: for (let index = from; index <= bytes.byteLength - sequence.byteLength; index += 1) {
     for (let offset = 0; offset < sequence.byteLength; offset += 1) {
-      if (bytes[index + offset] !== sequence[offset]) continue outer;
+      if (bytes[index + offset] !== sequence[offset]) {
+        continue outer;
+      }
     }
     return index;
   }

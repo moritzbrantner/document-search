@@ -2,13 +2,13 @@ import { useState } from "react";
 
 import type { CorpusSnapshot } from "../domain/types";
 
-interface CorpusToolbarProps {
+type CorpusToolbarProps = {
   disabled: boolean;
   snapshotPreview: CorpusSnapshot;
   onClear: () => Promise<void>;
   onExport: () => void;
   onImportSnapshot: (json: string) => Promise<void>;
-}
+};
 
 export function CorpusToolbar({
   disabled,

@@ -154,18 +154,18 @@ import { buildPdfFixtures } from "./fixtures/pdf/generate";
 // ---------------------------------------------------------------------------------------------
 // Contract types that do not exist yet (see the header).
 
-interface ExtractorIdentity {
+type ExtractorIdentity = {
   name: string;
   version: string;
   configuration: Record<string, string | number | boolean>;
-}
+};
 
 type PdfAdapter = ParserAdapter & { extractor: ExtractorIdentity };
 
-interface PdfAdapterModule {
+type PdfAdapterModule = {
   PDF_TEXT_DEFAULT_LIMITS: { maxBytes: number; maxPages: number };
   createPdfTextAdapter(options?: { maxBytes?: number; maxPages?: number }): PdfAdapter;
-}
+};
 
 type PdfParagraph = ExtractedParagraph & { page?: number };
 type PdfDocument = Omit<ExtractedDocument, "paragraphs"> & {
@@ -257,13 +257,19 @@ async function open(corpusDir: string): Promise<FilesystemCorpus> {
 
 async function closeCorpus(corpus: FilesystemCorpus): Promise<void> {
   const index = openCorpora.indexOf(corpus);
-  if (index >= 0) openCorpora.splice(index, 1);
+  if (index >= 0) {
+    openCorpora.splice(index, 1);
+  }
   await corpus.close();
 }
 
 afterEach(async () => {
-  for (const corpus of openCorpora.splice(0)) await corpus.close();
-  for (const dir of tempDirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  for (const corpus of openCorpora.splice(0)) {
+    await corpus.close();
+  }
+  for (const dir of tempDirs.splice(0)) {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 function writeFile(root: string, relativePath: string, content: string | Uint8Array): string {
@@ -280,7 +286,7 @@ function sha256(content: string | Uint8Array): string {
 function canonicalJson(value: Record<string, string | number | boolean>): string {
   return JSON.stringify(
     Object.fromEntries(
-      Object.entries(value).sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0)),
+      Object.entries(value).sort(([left], [right]) => (left < right ? -1 : Number(left > right))),
     ),
   );
 }
@@ -291,7 +297,9 @@ function collapse(text: string): string {
 
 function listPayloadFiles(corpusDir: string): string[] {
   const base = join(corpusDir, "payloads");
-  if (!existsSync(base)) return [];
+  if (!existsSync(base)) {
+    return [];
+  }
   return readdirSync(base, { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile())
     .map((entry) => entry.name)
@@ -377,7 +385,9 @@ async function multipageCorpus(): Promise<{
   });
   await corpus.rebuildSearchIndex();
   const source = await sourceAt(corpus, pdfPath);
-  if (!source) throw new Error("ledger.pdf was not recorded");
+  if (!source) {
+    throw new Error("ledger.pdf was not recorded");
+  }
   return { root, corpusDir, corpus, pdfPath, source };
 }
 

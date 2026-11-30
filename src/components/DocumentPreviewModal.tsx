@@ -4,12 +4,12 @@ import { parsePhraseQuery } from "../domain/phraseQuery";
 import { normalizeSearchableText } from "../domain/textSegmentation";
 import type { ExtractedDocument, ExtractedParagraph, SearchResultView } from "../domain/types";
 
-interface DocumentPreviewModalProps {
+type DocumentPreviewModalProps = {
   document: ExtractedDocument;
   query: string;
   result: SearchResultView;
   onClose: () => void;
-}
+};
 
 export function DocumentPreviewModal({
   document,

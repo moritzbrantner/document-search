@@ -23,13 +23,13 @@ function htmlImportProxyPlugin(): Plugin {
   return {
     name: "document-search-html-import-proxy",
     configureServer(server) {
-      server.middlewares.use("/api/import-html", (request, response) => {
-        void handleHtmlImportRequest(request, response);
+      server.middlewares.use("/api/import-html", (request, response, next) => {
+        handleHtmlImportRequest(request, response).catch(next);
       });
     },
     configurePreviewServer(server) {
-      server.middlewares.use("/api/import-html", (request, response) => {
-        void handleHtmlImportRequest(request, response);
+      server.middlewares.use("/api/import-html", (request, response, next) => {
+        handleHtmlImportRequest(request, response).catch(next);
       });
     },
   };

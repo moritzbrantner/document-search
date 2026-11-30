@@ -178,7 +178,9 @@ function payloadFile(corpusDir: string, hash: string): string {
 
 function listPayloadFiles(corpusDir: string): string[] {
   const base = join(corpusDir, "payloads");
-  if (!existsSync(base)) return [];
+  if (!existsSync(base)) {
+    return [];
+  }
   return readdirSync(base, { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile())
     .map((entry) => entry.name)
@@ -202,13 +204,19 @@ async function open(corpusDir: string): Promise<FilesystemCorpus> {
 
 async function closeCorpus(corpus: FilesystemCorpus): Promise<void> {
   const index = openCorpora.indexOf(corpus);
-  if (index >= 0) openCorpora.splice(index, 1);
+  if (index >= 0) {
+    openCorpora.splice(index, 1);
+  }
   await corpus.close();
 }
 
 afterEach(async () => {
-  for (const corpus of openCorpora.splice(0)) await corpus.close();
-  for (const dir of tempDirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  for (const corpus of openCorpora.splice(0)) {
+    await corpus.close();
+  }
+  for (const dir of tempDirs.splice(0)) {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 const SEARCH_REQUEST: SearchRequestState = {
@@ -245,7 +253,7 @@ describe("AC1: nested folder builds and rebuilds deterministically", () => {
       "c/report.pdf",
     ]
       .map((relativePath) => uriOf(root, relativePath))
-      .sort((left, right) => (left < right ? -1 : left > right ? 1 : 0));
+      .sort((left, right) => (left < right ? -1 : Number(left > right)));
     expect(sources.map((source) => source.sourceUri)).toEqual(expectedOrder);
 
     const page = sources.find((source) => source.relativePath === "a/deep/nested/page.html");

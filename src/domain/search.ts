@@ -18,7 +18,7 @@ const FUZZY_SEARCH_OPTIONS = {
   fuzzyWeight: 0.8,
 } as const;
 
-interface RawSearchResult {
+type RawSearchResult = {
   chunkId?: string;
   documentId?: string;
   score?: number;
@@ -31,7 +31,7 @@ interface RawSearchResult {
     ordinal?: number;
     text?: string;
   };
-}
+};
 
 export async function searchCorpus(
   documents: ExtractedDocument[],

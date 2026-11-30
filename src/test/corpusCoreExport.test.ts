@@ -18,32 +18,32 @@ import {
 // Local views of the corpus-core serde shapes (snake_case, tagged enums).
 // ---------------------------------------------------------------------------
 
-interface ItemRef {
+type ItemRef = {
   record_type: "source" | "asset" | "segment" | "representation";
   id: string;
-}
+};
 
-interface Span {
+type Span = {
   start: number;
   end: number;
-}
+};
 
-interface ProvenanceView {
+type ProvenanceView = {
   operation: string;
   producer: string;
   producer_version: string | null;
   inputs: ItemRef[];
   parameters_hash?: string | null;
-}
+};
 
-interface SourceView {
+type SourceView = {
   id: string;
   kind: string;
   uri: string;
   metadata: Record<string, string>;
-}
+};
 
-interface AssetView {
+type AssetView = {
   id: string;
   source_id: string;
   kind: string;
@@ -54,9 +54,9 @@ interface AssetView {
     byte_length: number | null;
   };
   metadata: Record<string, string>;
-}
+};
 
-interface RepresentationView {
+type RepresentationView = {
   id: string;
   owner: ItemRef;
   kind: string;
@@ -64,9 +64,9 @@ interface RepresentationView {
   content?: unknown;
   provenance: ProvenanceView;
   metadata: Record<string, string>;
-}
+};
 
-interface SegmentView {
+type SegmentView = {
   id: string;
   asset_id: string;
   locator: {
@@ -79,7 +79,7 @@ interface SegmentView {
   };
   provenance: ProvenanceView | null;
   metadata: Record<string, string>;
-}
+};
 
 type RecordView =
   | { record_type: "source"; record: SourceView }
@@ -87,19 +87,19 @@ type RecordView =
   | { record_type: "representation"; record: RepresentationView }
   | { record_type: "segment"; record: SegmentView };
 
-interface PayloadView {
+type PayloadView = {
   hash: string;
   media_type: string;
   text: string;
-}
+};
 
 // The contract names `CorpusCoreBatchV1` without fixing its TypeScript field
 // names. These tests assume the parsed batch exposes the JSONL body as
 // `records` (CorpusRecord values in file order) and `payloads` (in file order).
-interface BatchView {
+type BatchView = {
   records: RecordView[];
   payloads: PayloadView[];
-}
+};
 
 // ---------------------------------------------------------------------------
 // Independent reference computations.
