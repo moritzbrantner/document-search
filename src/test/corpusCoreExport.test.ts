@@ -1,10 +1,9 @@
+import { describe, expect, test } from "bun:test";
 // Acceptance tests for issue #19 (corpus-core export). Every expected value here
 // is derived from the issue contract and computed independently (node:crypto,
 // python3 hashlib), never by running the implementation.
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-
-import { describe, expect, test } from "bun:test";
 
 import { parseUploadedDocument } from "../domain/documentImport";
 import { extractHtmlDocument } from "../domain/htmlExtraction";

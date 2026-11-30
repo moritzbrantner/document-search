@@ -48,15 +48,6 @@ import {
   type WebCaptureExportInput,
 } from "../storage/corpusCoreExport";
 import {
-  captureHttp,
-  decodeContentCoding,
-  parseContentType,
-  WEB_CAPTURE_PRODUCER,
-  WEB_CAPTURE_VERSION,
-  type HttpCaptureOptions,
-  type HttpCaptureResult,
-} from "./webCapture";
-import {
   concatBytes,
   deterministicRecordId,
   headerValue,
@@ -67,6 +58,15 @@ import {
   warcDate,
   type HeaderList,
 } from "./warc";
+import {
+  captureHttp,
+  decodeContentCoding,
+  parseContentType,
+  WEB_CAPTURE_PRODUCER,
+  WEB_CAPTURE_VERSION,
+  type HttpCaptureOptions,
+  type HttpCaptureResult,
+} from "./webCapture";
 
 /** Why a supported binary file has no text document. */
 export type PdfFailureStatus = "no-text" | "encrypted" | "malformed" | "limit-exceeded";
