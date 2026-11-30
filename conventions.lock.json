@@ -4,7 +4,8 @@
     "react",
     "vite",
     "tanstack-query",
-    "tooling"
+    "tooling",
+    "playwright"
   ],
   "resolvedModules": [
     "base",
@@ -12,7 +13,8 @@
     "react",
     "tooling",
     "vite",
-    "tanstack-query"
+    "tanstack-query",
+    "playwright"
   ],
   "files": {
     "modules/base/principles/README.md": "2174a9180636a7a97eee325179290d9e3c0400c6c8a67e2112d5d4536c8e740f",
@@ -48,7 +50,8 @@
     "modules/tooling/technologies/tooling/BUN-001.json": "1ae09a9c3a27b511b926913ef0b4a60542a7eafbfba1205989baaa325de12e15",
     "modules/vite/technologies/tooling/vite/README.md": "1864da59b9b38bd0f644c4b689d8a5f1d018dd66e3b65fc707568befe8f37336",
     "modules/tanstack-query/technologies/typescript/react/tanstack-query/README.md": "48f3b0b9b1777a434da1ddc72c70a7c4179c45c179b0bd69b464a5097247d346",
+    "modules/playwright/technologies/tooling/playwright/README.md": "0c8292a0c4fad6b9d4945f8d34ddf1f0e1eb71f75446a99aa4dad3bce6ca6ff8",
     "configurations.json": "55aa39679c6f3b2e00f8e75600677c366603e1ae8153cb733ceb06461540dfd7",
-    "index.md": "cb979be231bdd4dff1e2a2857f40d4842e7053c0c6bfce093d617df070c63acf"
+    "index.md": "be9682a49e397d2042cdd8716ad23b3c9461e6565c1c56b1d3212a9261b58727"
   }
 }

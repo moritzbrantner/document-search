@@ -141,6 +141,8 @@ Read this section first. Open the linked managed source when a rule is relevant,
 - **QUERY-002 — Use structured deterministic query keys** — Use consistent hierarchical query keys and include every result-changing input. ([details](modules/tanstack-query/technologies/typescript/react/tanstack-query/README.md))
 - **QUERY-003 — Update or invalidate the narrowest relevant query scope** — After mutations, update or invalidate only data that may have changed. ([details](modules/tanstack-query/technologies/typescript/react/tanstack-query/README.md))
 - **QUERY-004 — Do not copy query results into local state** — Consume or derive query data directly; do not synchronize it into another owner. ([details](modules/tanstack-query/technologies/typescript/react/tanstack-query/README.md))
+- **PLAYWRIGHT-001 — Test critical observable workflows** — Cover user-visible workflows that focused tests cannot prove using accessible selectors, URLs, and observable outcomes. ([details](modules/playwright/technologies/tooling/playwright/README.md))
+- **PLAYWRIGHT-002 — Own the environment and preserve failure evidence** — Explicitly provision servers, data, services, ports, and teardown; retain enough artifacts to reproduce failures. ([details](modules/playwright/technologies/tooling/playwright/README.md))
 
 ## Installed modules
 
@@ -187,6 +189,10 @@ Read this section first. Open the linked managed source when a rule is relevant,
 ### tanstack-query
 
 - [modules/tanstack-query/technologies/typescript/react/tanstack-query/README.md](modules/tanstack-query/technologies/typescript/react/tanstack-query/README.md)
+
+### playwright
+
+- [modules/playwright/technologies/tooling/playwright/README.md](modules/playwright/technologies/tooling/playwright/README.md)
 
 ## Companion configuration assets
 
