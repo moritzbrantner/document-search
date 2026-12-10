@@ -5,7 +5,7 @@
     "": {
       "name": "document-search",
       "dependencies": {
-        "@moritzbrantner/nlp-stack-wasm": "github:moritzbrantner/nlp-stack-wasm#42e0b91c6b8582d2e61bc516cfa8f4c297c26c03",
+        "@moritzbrantner/nlp-stack-wasm": "github:moritzbrantner/nlp-stack-wasm#3d86f3ccae814e44b956d7fe6c93a8662b089011",
         "@tanstack/react-query": "^5.101.0",
         "pdfjs-dist": "6.5.438",
         "react": "^19.2.6",
@@ -42,7 +42,7 @@
 
     "@jridgewell/trace-mapping": ["@jridgewell/trace-mapping@0.3.31", "", { "dependencies": { "@jridgewell/resolve-uri": "^3.1.0", "@jridgewell/sourcemap-codec": "^1.4.14" } }, "sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw=="],
 
-    "@moritzbrantner/nlp-stack-wasm": ["@moritzbrantner/nlp-stack-wasm@github:moritzbrantner/nlp-stack-wasm#42e0b91", { "hasInstallScript": true }, "moritzbrantner-nlp-stack-wasm-42e0b91", "sha512-OM7BQjexWi5+KcBdjJns01JZGaA2/CuJMq7QHyR3SB27Ba9eSd4uKIl77gTxFBX+zbGgBdyUTCRpcTR2dx3hKA=="],
+    "@moritzbrantner/nlp-stack-wasm": ["@moritzbrantner/nlp-stack-wasm@github:moritzbrantner/nlp-stack-wasm#3d86f3c", { "hasInstallScript": true }, "moritzbrantner-nlp-stack-wasm-3d86f3c", "sha512-C/Jq/UiZwZQj68ei97fTSwbb6bccftPX+wj4inW0uU3OOhIlD+Is9sj/Kr6nolcORJocj1qJIA1wmlbNZODlVg=="],
 
     "@napi-rs/canvas": ["@napi-rs/canvas@1.2.1", "", { "optionalDependencies": { "@napi-rs/canvas-android-arm64": "1.2.1", "@napi-rs/canvas-darwin-arm64": "1.2.1", "@napi-rs/canvas-darwin-x64": "1.2.1", "@napi-rs/canvas-linux-arm-gnueabihf": "1.2.1", "@napi-rs/canvas-linux-arm64-gnu": "1.2.1", "@napi-rs/canvas-linux-arm64-musl": "1.2.1", "@napi-rs/canvas-linux-riscv64-gnu": "1.2.1", "@napi-rs/canvas-linux-x64-gnu": "1.2.1", "@napi-rs/canvas-linux-x64-musl": "1.2.1", "@napi-rs/canvas-win32-arm64-msvc": "1.2.1", "@napi-rs/canvas-win32-x64-msvc": "1.2.1" } }, "sha512-dTFJYKi4eE9Yr9FlLi7hN/Q+15VVmpnA1HrKkTzGQuWiVw5MWBL2reLXAaXUMENmzKxtlqYCtCp1NIeQqx+uEA=="],
 
