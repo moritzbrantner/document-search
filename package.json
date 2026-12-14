@@ -17,7 +17,7 @@
     "lint:fix": "oxlint --fix ."
   },
   "dependencies": {
-    "@moritzbrantner/nlp-stack-wasm": "github:moritzbrantner/nlp-stack-wasm#3d86f3ccae814e44b956d7fe6c93a8662b089011",
+    "@moritzbrantner/nlp-stack-wasm": "github:moritzbrantner/nlp-stack-wasm#f471b3c4b45fd62270858349c45dca11b70069cb",
     "@tanstack/react-query": "^5.101.0",
     "pdfjs-dist": "6.5.438",
     "react": "^19.2.6",
