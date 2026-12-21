@@ -6,6 +6,10 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { nlpStack } from "@moritzbrantner/nlp-stack-wasm/package.json";
+
+import { javascript } from "../../.coding-tooling.source-deps.json";
+
 const root = fileURLToPath(new URL("../..", import.meta.url));
 const selfPath = fileURLToPath(import.meta.url);
 
@@ -87,6 +91,22 @@ describe("dependencies are self-contained", () => {
   test("depends on the commit-pinned nlp-stack-wasm git package", () => {
     const spec = readPackageJson().dependencies?.[PACKAGE];
     expect(spec).toMatch(PINNED_SPEC);
+  });
+
+  test("local source builds use the installed wrapper and its exact NLP revision", () => {
+    const sha = readPackageJson().dependencies?.[PACKAGE]?.match(PINNED_SPEC)?.[1];
+    const wrapper = javascript.repositories.find((repo) =>
+      repo.packages.some((entry) => entry.package === PACKAGE),
+    );
+    expect(sha).toBeDefined();
+    expect(wrapper?.rev).toBe(sha);
+    expect(wrapper?.upstreams).toContainEqual(
+      expect.objectContaining({
+        env: "NLP_STACK_SOURCE_DIR",
+        revisionField: "nlpStack.commit",
+        rev: nlpStack.commit,
+      }),
+    );
   });
 
   test("nlp-stack-wasm is trusted so its prepare build runs on install", () => {
