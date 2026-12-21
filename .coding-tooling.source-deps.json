@@ -6,7 +6,7 @@
     "repositories": [
       {
         "git": "https://github.com/moritzbrantner/nlp-stack-wasm.git",
-        "rev": "8da8f49f5c28882a1c287c38231c961c3a290487",
+        "rev": "090151717879a3d3b0b99cfda2a418f9368a8dcc",
         "localPath": "../nlp-stack-wasm",
         "packages": [{ "package": "@moritzbrantner/nlp-stack-wasm" }],
         "upstreams": [
