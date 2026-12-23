@@ -1,11 +1,15 @@
 // Regression tests for the PR #35 review of the filesystem corpus mode (#21):
 // overlapping scan roots, alias-move accounting and the index digest.
 import { afterEach, describe, expect, test } from "bun:test";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 
-import { openFilesystemCorpus, type FilesystemCorpus } from "../filesystem/corpusStore";
+import {
+  DOCUMENT_IMPORT_ADAPTER,
+  openFilesystemCorpus,
+  type FilesystemCorpus,
+} from "../filesystem/corpusStore";
 
 const T1 = "2026-10-11T08:00:00.000Z";
 const T2 = "2026-10-12T08:00:00.000Z";
@@ -147,4 +151,28 @@ describe("index digest", () => {
     await corpus.rebuildSearchIndex();
     expect((await corpus.indexStatus()).state).toBe("current");
   });
+});
+
+test("files extracted by an earlier import version are read again although unchanged", async () => {
+  const root = tempDir("root");
+  writeFile(join(root, "page.html"), "<p>The <b>quick</b> fox.</p>");
+  const corpus = await open();
+  const { extractor: _version, ...earlier } = DOCUMENT_IMPORT_ADAPTER;
+  await corpus.ingestFolder(root, { importedAt: T1, parsers: [earlier] });
+
+  expect(await corpus.ingestFolder(root, { importedAt: T2 })).toMatchObject({ updated: 1 });
+  expect(await corpus.ingestFolder(root, { importedAt: T3 })).toMatchObject({ unchanged: 1 });
+});
+
+test("a corpus below the scanned root is skipped when it was opened through a symlink", async () => {
+  const root = tempDir("root");
+  writeFile(join(root, "note.md"), "# Note\n");
+  mkdirSync(join(root, "corpus"));
+  const link = join(tempDir("link"), "corpus");
+  symlinkSync(join(root, "corpus"), link);
+  const corpus = await openFilesystemCorpus(link);
+  corpora.push(corpus);
+
+  expect(await corpus.ingestFolder(root, { importedAt: T1 })).toMatchObject({ files: 1 });
+  expect(await corpus.ingestFolder(root, { importedAt: T2 })).toMatchObject({ files: 1 });
 });
