@@ -1,3 +1,4 @@
+import { nodeText, parseHtmlTree, type HtmlNode } from "./htmlTree";
 import { computeTextStats } from "./textSegmentation";
 import type { ExtractedDocument, ExtractedParagraph, HtmlDocumentInput } from "./types";
 
@@ -145,63 +146,8 @@ function createSelector(element: Element): string {
   return parts.join(" > ");
 }
 
-type TreeNode = {
-  tagName: string;
-  children: TreeNode[];
-  text: string;
-};
-
 function parseWithFallbackTree(html: string): ParsedHtml {
-  const root: TreeNode = { tagName: "root", children: [], text: "" };
-  const stack: TreeNode[] = [root];
-  const tokens = html.match(/<!--[\s\S]*?-->|<!doctype[\s\S]*?>|<\/?[a-zA-Z][^>]*>|[^<]+/gi) ?? [];
-  let ignoredDepth = 0;
-
-  for (const token of tokens) {
-    if (token.startsWith("<!--") || /^<!doctype/i.test(token)) {
-      continue;
-    }
-
-    if (token.startsWith("</")) {
-      const tagName = tagNameFromToken(token);
-      if (REMOVED_TAGS.has(tagName) && ignoredDepth > 0) {
-        ignoredDepth -= 1;
-      }
-      if (ignoredDepth === 0) {
-        closeTag(stack, tagName);
-      }
-      continue;
-    }
-
-    if (token.startsWith("<")) {
-      const tagName = tagNameFromToken(token);
-      if (!tagName) {
-        continue;
-      }
-      if (REMOVED_TAGS.has(tagName)) {
-        ignoredDepth += 1;
-        continue;
-      }
-      if (ignoredDepth > 0 || token.endsWith("/>")) {
-        continue;
-      }
-      const node: TreeNode = { tagName, children: [], text: "" };
-      stack.at(-1)?.children.push(node);
-      stack.push(node);
-      continue;
-    }
-
-    if (ignoredDepth === 0) {
-      const text = decodeHtmlEntities(token);
-      if (text) {
-        const current = stack.at(-1);
-        if (current) {
-          current.text += text;
-        }
-      }
-    }
-  }
-
+  const root = parseHtmlTree(html);
   const title = normalizeWhitespace(findFirstText(root, "title"));
   const firstH1 = normalizeWhitespace(findFirstText(root, "h1"));
   const blocks: ParsedBlock[] = [];
@@ -211,22 +157,13 @@ function parseWithFallbackTree(html: string): ParsedHtml {
   return { title, firstH1, blocks };
 }
 
-function closeTag(stack: TreeNode[], tagName: string): void {
-  for (let index = stack.length - 1; index > 0; index -= 1) {
-    if (stack[index]?.tagName === tagName) {
-      stack.splice(index);
-      return;
-    }
-  }
-}
-
 function walkFallbackBlocks(
-  node: TreeNode,
+  node: HtmlNode,
   headings: ActiveHeading[],
   blocks: ParsedBlock[],
 ): void {
   if (BLOCK_TAGS.has(node.tagName) && !hasDescendantBlock(node)) {
-    const text = normalizeWhitespace(collectText(node));
+    const text = normalizeWhitespace(nodeText(node, REMOVED_TAGS));
     if (text) {
       if (HEADING_TAGS.has(node.tagName)) {
         updateHeadingPath(headings, node.tagName, text);
@@ -240,24 +177,22 @@ function walkFallbackBlocks(
     return;
   }
 
-  for (const child of node.children) {
+  for (const child of contentElements(node)) {
     walkFallbackBlocks(child, headings, blocks);
   }
 }
 
-function hasDescendantBlock(node: TreeNode): boolean {
-  return node.children.some((child) => BLOCK_TAGS.has(child.tagName) || hasDescendantBlock(child));
+function hasDescendantBlock(node: HtmlNode): boolean {
+  return contentElements(node).some(
+    (child) => BLOCK_TAGS.has(child.tagName) || hasDescendantBlock(child),
+  );
 }
 
-function collectText(node: TreeNode): string {
-  return `${node.text} ${node.children.map(collectText).join(" ")}`;
-}
-
-function findFirstText(node: TreeNode, tagName: string): string {
+function findFirstText(node: HtmlNode, tagName: string): string {
   if (node.tagName === tagName) {
-    return collectText(node);
+    return nodeText(node, REMOVED_TAGS);
   }
-  for (const child of node.children) {
+  for (const child of contentElements(node)) {
     const value = findFirstText(child, tagName);
     if (value) {
       return value;
@@ -266,12 +201,10 @@ function findFirstText(node: TreeNode, tagName: string): string {
   return "";
 }
 
-function tagNameFromToken(token: string): string {
-  return (
-    token
-      .replace(/^<\/?\s*/, "")
-      .match(/^[^\s>/]+/)?.[0]
-      ?.toLowerCase() ?? ""
+/** Child elements without the removed (non-content) ones. */
+function contentElements(node: HtmlNode): HtmlNode[] {
+  return node.children.filter(
+    (child): child is HtmlNode => typeof child !== "string" && !REMOVED_TAGS.has(child.tagName),
   );
 }
 
@@ -286,16 +219,6 @@ function updateHeadingPath(headings: ActiveHeading[], tagName: string, text: str
 
 export function normalizeWhitespace(text: string): string {
   return text.replace(/\s+/g, " ").trim();
-}
-
-function decodeHtmlEntities(text: string): string {
-  return text
-    .replace(/&nbsp;/gi, " ")
-    .replace(/&amp;/gi, "&")
-    .replace(/&lt;/gi, "<")
-    .replace(/&gt;/gi, ">")
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;/g, "'");
 }
 
 function createDocumentId(input: HtmlDocumentInput): string {
