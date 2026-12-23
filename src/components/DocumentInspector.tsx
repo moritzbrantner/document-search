@@ -1,6 +1,5 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 
-import { segmentTextDocument } from "../domain/textSegmentation";
 import type { ExtractedDocument } from "../domain/types";
 
 type DocumentInspectorProps = {
@@ -9,10 +8,6 @@ type DocumentInspectorProps = {
 
 export function DocumentInspector({ document }: DocumentInspectorProps) {
   const [showRawHtml, setShowRawHtml] = useState(false);
-  const segments = useMemo(
-    () => (document ? segmentTextDocument(document.text) : undefined),
-    [document],
-  );
 
   if (!document) {
     return (
@@ -42,8 +37,8 @@ export function DocumentInspector({ document }: DocumentInspectorProps) {
         <h3>{document.title}</h3>
         <span>{document.sourceUri || document.id}</span>
         <small>
-          {segments?.sentences.length.toLocaleString()} sentences,{" "}
-          {segments?.tokens.length.toLocaleString()} tokens
+          {document.stats.sentences.toLocaleString()} sentences,{" "}
+          {document.stats.words.toLocaleString()} tokens
         </small>
       </div>
       {showRawHtml ? (

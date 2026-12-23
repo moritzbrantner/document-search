@@ -1,23 +1,27 @@
-import {
-  analyzeTextDocument as analyze,
-  segmentTextDocument as segment,
-  type SegmentedTextDocument,
-  type TextDocumentAnalysis,
-} from "@moritzbrantner/nlp-stack-wasm/text-core-wasm";
+import { runOperation } from "@moritzbrantner/nlp-stack-wasm/text-core-wasm";
 
-export function analyzeTextDocument(text: string): TextDocumentAnalysis {
-  return analyze(text, { includePunctuation: false, includeTokens: true });
-}
+import type { ExtractedDocument } from "../domain/types";
 
-export function segmentTextDocument(text: string): SegmentedTextDocument {
-  return segment(text, true, false, true);
-}
+type TokenizeStats = {
+  tokens: number;
+  unique_tokens: number;
+  paragraphs: number;
+  basic: { sentences: number };
+};
 
-export function textStatsFromAnalysis(analysis: TextDocumentAnalysis) {
+/**
+ * Counts of `text.tokenize`. The package's `analyzeTextDocument` reports the same numbers, but
+ * also maps every token to a UTF-16 span by scanning the text from its start for each token.
+ */
+export function computeTextStats(text: string): ExtractedDocument["stats"] {
+  const { stats } = runOperation({
+    operation: "text.tokenize",
+    input: { includePunctuation: false, text },
+  }).value as { stats: TokenizeStats };
   return {
-    words: analysis.stats.tokens,
-    sentences: analysis.stats.sentences,
-    paragraphs: analysis.stats.paragraphs,
-    uniqueWords: analysis.stats.uniqueTokens,
+    words: stats.tokens,
+    sentences: stats.basic.sentences,
+    paragraphs: stats.paragraphs,
+    uniqueWords: stats.unique_tokens,
   };
 }
