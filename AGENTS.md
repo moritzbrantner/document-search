@@ -16,7 +16,7 @@ Machine-readable in `.repository.toml` (`[architecture]`); keep both lists ident
 
 ## Conventions and task context
 
-- Repository-local instructions override shared conventions. When a managed `conventions.json` installation exists, consume its selected modules and `.conventions/index.md`. Until then resolve the current shared convention source through `coding-tooling`; do not guess rules after resolution failures.
+- Repository-local instructions override the installed shared conventions: `conventions.json` selects the modules and `.conventions/index.md` is the briefing. Do not guess a rule you cannot resolve.
 - Prefer `coding-tooling inspect --target <existing-path> --json` for focused context. Retain root/ancestor instructions and conservative fallback for partial results.
 
 ## Validation
