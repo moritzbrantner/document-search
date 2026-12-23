@@ -20,6 +20,7 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  realpathSync,
   renameSync,
   rmSync,
   writeFileSync,
@@ -237,6 +238,8 @@ export type FilesystemCorpus = {
 /** The browser upload import (HTML, Markdown, plain text) as a filesystem parser adapter. */
 export const DOCUMENT_IMPORT_ADAPTER: ParserAdapter = {
   id: "document-import",
+  // Raise the version when extraction yields different text, so unchanged files are read again.
+  extractor: { name: "document-search/document-import", version: "2", configuration: {} },
   supports: (relativePath) => isSupportedDocument(relativePath),
   parse: ({ name, bytes, importedAt }) => {
     const decoded = decodeUploadedBytes(bytes);
@@ -1169,12 +1172,14 @@ function archivedResponseHeaders(headers: HeaderList): [string, string][] {
 
 /**
  * Regular files below `root` as sorted POSIX relative paths. Symlinks are not followed, and the
- * corpus directory itself is skipped when it lies below the scanned root.
+ * corpus directory itself is skipped when it lies below the scanned root, also when either was
+ * given through a symlink.
  */
 function listRegularFiles(root: string, corpusDir: string): string[] {
   const files: string[] = [];
+  const realCorpusDir = realpathSync(corpusDir);
   const visit = (directory: string): void => {
-    if (directory === corpusDir) {
+    if (realpathSync(directory) === realCorpusDir) {
       return;
     }
     const entries = readdirSync(directory, { withFileTypes: true }).sort((left, right) =>

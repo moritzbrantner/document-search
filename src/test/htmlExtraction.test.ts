@@ -70,3 +70,57 @@ test("HTML extraction normalizes whitespace while preserving paragraph boundarie
   ]);
   expect(document.text).toBe("First paragraph line.\n\nSecond paragraph.");
 });
+
+function paragraphTexts(html: string): string[] {
+  return extractHtmlDocument({ html, importedAt: "2026-06-13T00:00:00.000Z" }).paragraphs.map(
+    (paragraph) => paragraph.text,
+  );
+}
+
+test("a less-than sign inside a script does not swallow the rest of the page", () => {
+  expect(
+    paragraphTexts("<p>Before.</p><script>for(i=0;i<n;i++)a<b</script><p>After the script.</p>"),
+  ).toEqual(["Before.", "After the script."]);
+  expect(paragraphTexts('<svg class="icon"/><p>After the icon.</p>')).toEqual(["After the icon."]);
+});
+
+test("inline markup keeps the words of a paragraph in order", () => {
+  expect(paragraphTexts("<p>The <b>quick</b> brown <a href='#'>fox</a> jumps.</p>")).toEqual([
+    "The quick brown fox jumps.",
+  ]);
+  expect(paragraphTexts("<p>H<sub>2</sub>O is <em>un</em>likely<br>dry.</p>")).toEqual([
+    "H2O is unlikely dry.",
+  ]);
+  expect(paragraphTexts("<p><b>Bold <i>both</b> italic</i> tail.</p>")).toEqual([
+    "Bold both italic tail.",
+  ]);
+});
+
+test("omitted end tags keep every paragraph, list item and cell", () => {
+  expect(paragraphTexts("<p>First.<p>Second.<ul><li>One<li>Two</ul>")).toEqual([
+    "First.",
+    "Second.",
+    "One",
+    "Two",
+  ]);
+  expect(paragraphTexts("<table><tr><td>A<td>B<tr><td>C</table>")).toEqual(["A", "B", "C"]);
+  expect(paragraphTexts("<ul><li>Outer<ul><li>Inner</li></ul></li></ul>")).toEqual(["Inner"]);
+});
+
+test("character references are decoded exactly once", () => {
+  expect(
+    paragraphTexts(
+      "<p>M&uuml;ller &amp; S&#246;hne &#x2013; &bdquo;gut&ldquo; it&#8217;s&nbsp;ok</p>",
+    ),
+  ).toEqual(["Müller & Söhne – „gut“ it’s ok"]);
+  expect(paragraphTexts("<p>Write &amp;lt; for &lt; and &unknown; stays</p>")).toEqual([
+    "Write &lt; for < and &unknown; stays",
+  ]);
+  expect(paragraphTexts("<p>&#150; &#0; &#xD800; &#x110000;</p>")).toEqual(["– � � �"]);
+});
+
+test("a greater-than sign in a quoted attribute does not end the tag", () => {
+  expect(paragraphTexts(`<p title="a > b" data-x='c > d'>Visible 1 < 2.</p>`)).toEqual([
+    "Visible 1 < 2.",
+  ]);
+});
