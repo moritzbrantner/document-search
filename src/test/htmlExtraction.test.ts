@@ -124,3 +124,11 @@ test("a greater-than sign in a quoted attribute does not end the tag", () => {
     "Visible 1 < 2.",
   ]);
 });
+
+test("files uploaded together get different document ids", () => {
+  const upload = (sourceUri: string, html: string) =>
+    extractHtmlDocument({ sourceUri, html, importedAt: "2026-06-13T00:00:00.000Z" }).id;
+
+  expect(upload("index.html", "<p>One</p>")).not.toBe(upload("index.html", "<p>Two</p>"));
+  expect(upload("aw.html", "<p>One</p>")).not.toBe(upload("c9.html", "<p>One</p>"));
+});

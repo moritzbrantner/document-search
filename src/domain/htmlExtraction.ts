@@ -222,10 +222,15 @@ export function normalizeWhitespace(text: string): string {
 }
 
 function createDocumentId(input: HtmlDocumentInput): string {
-  const source = `${input.sourceUri ?? ""}:${input.importedAt}:${input.html.length}`;
-  let hash = 0;
+  // Files uploaded together share their import time and may share their name, so the content
+  // has to count; two 32-bit hashes keep unrelated documents from overwriting each other.
+  const source = `${input.sourceUri ?? ""}:${input.importedAt}:${input.html}`;
+  let first = 0;
+  let second = 0x811c9dc5;
   for (let index = 0; index < source.length; index += 1) {
-    hash = (hash * 31 + source.charCodeAt(index)) >>> 0;
+    const codeUnit = source.charCodeAt(index);
+    first = (Math.imul(first, 31) + codeUnit) >>> 0;
+    second = Math.imul(second ^ codeUnit, 0x01000193) >>> 0;
   }
-  return `doc-${hash.toString(36)}`;
+  return `doc-${first.toString(36)}-${second.toString(36)}`;
 }
