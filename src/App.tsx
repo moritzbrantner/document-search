@@ -9,7 +9,7 @@ import { DocumentPreviewModal } from "./components/DocumentPreviewModal";
 import { SearchPanel } from "./components/SearchPanel";
 import { SearchResults } from "./components/SearchResults";
 import { computeCorpusStats } from "./domain/corpusStats";
-import { dedupeDocumentsByRule, isDuplicateDocument } from "./domain/duplicateRules";
+import { dedupeDocumentsByRule, selectNewDocuments } from "./domain/duplicateRules";
 import { extractHtmlDocument } from "./domain/htmlExtraction";
 import { searchCorpus } from "./domain/search";
 import type {
@@ -105,16 +105,8 @@ function App() {
   const importDocumentsMutation = useMutation({
     mutationFn: async (inputs: HtmlDocumentInput[]) => {
       const extracted = inputs.map(extractHtmlDocument);
-      const accepted: ExtractedDocument[] = [];
-      let skipped = 0;
-
-      for (const document of extracted) {
-        if (isDuplicateDocument(document, [...documents, ...accepted], duplicateRule)) {
-          skipped += 1;
-          continue;
-        }
-        accepted.push(document);
-      }
+      const accepted = selectNewDocuments(extracted, documents, duplicateRule);
+      const skipped = extracted.length - accepted.length;
 
       for (const document of accepted) {
         await putDocument(document);

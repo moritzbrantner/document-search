@@ -94,6 +94,13 @@ test("snapshot dedupe uses the selected duplicate rule", () => {
   ]);
 });
 
+test("different texts with the same 32-bit hash are not duplicates", () => {
+  const existing = [fakeDocument("doc-1", "First", "https://example.com/first", "Model aw")];
+  const candidate = fakeDocument("doc-2", "Second", "https://example.com/second", "Model c9");
+
+  expect(isDuplicateDocument(candidate, existing, "same-content")).toBe(false);
+});
+
 function fakeDocument(
   id: string,
   title: string,

@@ -23,6 +23,7 @@ export async function createSourceSpanBatch(
     const sourceHash = await sha256(document.text);
     const documentSpans: SourceSpanRecordV1[] = [];
     let searchFrom = 0;
+    let bytesBeforeSearch = 0;
 
     for (const paragraph of [...document.paragraphs].sort(
       (left, right) => left.ordinal - right.ordinal,
@@ -34,7 +35,7 @@ export async function createSourceSpanBatch(
         );
       }
       const utf16End = utf16Start + paragraph.text.length;
-      const byteStart = utf8Length(document.text.slice(0, utf16Start));
+      const byteStart = bytesBeforeSearch + utf8Length(document.text.slice(searchFrom, utf16Start));
       const byteEnd = byteStart + utf8Length(paragraph.text);
 
       documentSpans.push({
@@ -54,6 +55,7 @@ export async function createSourceSpanBatch(
         metadata: {},
       });
       searchFrom = utf16End;
+      bytesBeforeSearch = byteEnd;
     }
 
     const revision = await sha256(

@@ -24,29 +24,33 @@ export function isDuplicateDocument(
   existingDocuments: ExtractedDocument[],
   duplicateRule: DuplicateRule,
 ): boolean {
-  const existingKeys = createDocumentKeySet(existingDocuments, duplicateRule);
-  return getDocumentDuplicateKeys(candidate, duplicateRule).some((key) => existingKeys.has(key));
+  return selectNewDocuments([candidate], existingDocuments, duplicateRule).length === 0;
 }
 
 export function dedupeDocumentsByRule(
   documents: ExtractedDocument[],
   duplicateRule: DuplicateRule,
 ): ExtractedDocument[] {
-  const keys = new Set<string>();
-  const uniqueDocuments: ExtractedDocument[] = [];
+  return selectNewDocuments(documents, [], duplicateRule);
+}
 
-  for (const document of documents) {
+/** The candidates that duplicate neither an existing document nor an earlier candidate. */
+export function selectNewDocuments(
+  candidates: ExtractedDocument[],
+  existingDocuments: ExtractedDocument[],
+  duplicateRule: DuplicateRule,
+): ExtractedDocument[] {
+  const keys = createDocumentKeySet(existingDocuments, duplicateRule);
+  return candidates.filter((document) => {
     const duplicateKeys = getDocumentDuplicateKeys(document, duplicateRule);
     if (duplicateKeys.some((key) => keys.has(key))) {
-      continue;
+      return false;
     }
     for (const key of duplicateKeys) {
       keys.add(key);
     }
-    uniqueDocuments.push(document);
-  }
-
-  return uniqueDocuments;
+    return true;
+  });
 }
 
 export function isDuplicateSourceUri(
@@ -99,7 +103,7 @@ export function normalizeSourceKey(sourceUri?: string): string | undefined {
 
 export function normalizeContentKey(text: string): string | undefined {
   const normalized = normalizeSearchableText(text);
-  return normalized ? `content:${hashString(normalized)}` : undefined;
+  return normalized ? `content:${normalized}` : undefined;
 }
 
 function createDocumentKeySet(
@@ -138,12 +142,4 @@ function removeTrackingParams(url: URL): void {
       url.searchParams.delete(key);
     }
   }
-}
-
-function hashString(value: string): string {
-  let hash = 0;
-  for (let index = 0; index < value.length; index += 1) {
-    hash = (hash * 31 + value.charCodeAt(index)) >>> 0;
-  }
-  return hash.toString(36);
 }
